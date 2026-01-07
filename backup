@@ -1,0 +1,22 @@
+Best trial:
+Value: 0.5651111111111111
+Params:
+    lr: 0.06198729402632439
+    hidden_size: 64
+    batch_size: 4
+    300
+====
+Best trial:
+Value: 0.5757777777777778
+Params:
+    lr: 0.07005700232562587
+    hidden_size: 64
+    batch_size: 16
+====
+Best trial:
+Value: 0.5884444444444444
+Params:
+    lr: 0.04566255832364077
+    hidden_size: 512
+    batch_size: 16
+==== 

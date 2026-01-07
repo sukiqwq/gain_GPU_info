@@ -1,0 +1,159 @@
+# GPU PassMark Score Prediction
+
+This project aims to **predict GPU PassMark benchmark scores** using structured hardware metadata and deep learning models.
+Instead of relying on raw benchmarks, the model learns the relationship between GPU specifications, release time, and brand information to estimate performance scores.
+
+The project is implemented in **PyTorch**, with supporting experiments using traditional machine learning models for comparison.
+
+---
+
+## Overview
+
+* **Task**: Regression — predict GPU PassMark score
+* **Input**: GPU metadata (brand, launch year, core specifications, power-related features, etc.)
+* **Output**: Predicted PassMark score
+* **Models**:
+
+  * Multi-branch DNN (primary)
+  * SVR / ElasticNet / Lasso (baseline comparisons)
+
+The deep learning model explicitly separates heterogeneous feature groups (e.g. brand/time vs. numerical specs) into different branches before fusion.
+
+---
+
+## Model Architecture
+
+The core model is a **branch-based DNN**:
+
+* **Branch A**: Brand (one-hot) + launch year
+* **Branch B**: Core GPU performance features
+* **(Optional) Branch C**: Power / process related features (AdvancedBranchDNN)
+
+Each branch learns a specialized representation, which are then concatenated and passed through fully connected layers to produce the final prediction.
+
+Defined in:
+
+* `Dnn_model.py`
+
+---
+
+## Project Structure
+
+```
+.
+├── Dnn_model.py        # Branch-based DNN architectures
+├── Dnn_train.py        # Training pipeline (time-aware split)
+├── Dnn_test.py         # Inference & visualization
+├── optimize.py         # Hyperparameter search with Optuna
+├── regular.py          # Traditional ML baselines (SVR, ElasticNet)
+├── util.py             # Dataset & evaluation utilities
+├── input.JSON          # Configuration (optional)
+```
+
+> Trained model weights, scalers, and generated outputs are intentionally **excluded from version control**.
+
+---
+
+## Data
+
+Expected CSV files (not included):
+
+* `GPU_train.csv` — training data
+* `GPU_test.csv` — test data
+* `GPU_info.csv` — baseline ML experiments
+
+Required columns include (but are not limited to):
+
+* `Name`
+* `Brand`
+* `LaunchDate`
+* `Passmark`
+* Hardware specification fields (e.g. clocks, memory, power)
+
+Launch dates are converted to year-level granularity and used as a temporal signal.
+
+---
+
+## Training
+
+Train the DNN model with time-aware cross-validation:
+
+```bash
+python Dnn_train.py
+```
+
+During training:
+
+* Features are standardized
+* Brand encodings and scalers are saved
+* Models are trained using **MSE loss**
+* Evaluation includes error-tolerant accuracy (within ±10%)
+
+---
+
+## Inference
+
+Run prediction and visualization on test data:
+
+```bash
+python Dnn_test.py
+```
+
+This will:
+
+* Load the trained model and scalers
+* Predict PassMark scores
+* Plot predicted vs. true values for comparison
+
+---
+
+## Hyperparameter Optimization
+
+Optuna-based search for advanced models:
+
+```bash
+python optimize.py
+```
+
+Optimizes:
+
+* Learning rate
+* Batch size
+* Hidden dimensions
+
+Objective metric:
+
+* Percentage of predictions within a given relative error range
+
+---
+
+## Evaluation Metric
+
+In addition to RMSE, the project uses a **range-based accuracy metric**:
+
+> A prediction is considered correct if it lies within ±X% of the true PassMark score.
+
+This better reflects practical tolerance in performance estimation.
+
+---
+
+## Dependencies
+
+Main dependencies:
+
+* Python 3.8+
+* PyTorch
+* NumPy / Pandas
+* scikit-learn
+* Optuna
+* joblib
+* matplotlib
+
+---
+
+## Notes
+
+* This project focuses on **structured metadata**, not raw GPU microbenchmarks.
+* Time ordering is respected to reduce temporal leakage.
+* The architecture is extensible to other hardware performance prediction tasks.
+

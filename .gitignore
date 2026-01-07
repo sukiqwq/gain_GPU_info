@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.idea/
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Outputs / reports
+output.csv
+output.xlsx
+*.log
+
+# Backups
+backup/
+*.bak
+
+# Model weights / checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# Preprocessing artifacts
+*.pkl
+*.joblib
+*.gz
+
+# Data (按你的策略二选一)
+# 方案A：不提交任何数据
+# *.csv
+
+# 方案B：只忽略 data/ 下的数据（推荐把数据挪进 data/ 目录）
+data/
